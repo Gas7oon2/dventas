@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Menú Principal{% endblock %}
+
+{% block body %}
+    <h1>Bienvenido, {{ app.user.email }}!</h1>
+
+    <div class="contenedor">
+
+        
+        {% if is_granted('ROLE_ADMIN') %}
+            <div class="cajaBalance">
+                <form method="GET" action="{{ path('app_balance') }}">
+                    <button type="submit" class="btn-puedever-balance">
+                         Ver Balance y Reportes
+                    </button>
+                </form>
+            </div>
+        {% else %}
+            <div class="cajaBalance">
+                <button class="btn-desactivado-balance" disabled>
+                     Balance (solo administrador)
+                </button>
+            </div>
+        {% endif %}
+
+        
+        {% if is_granted('ROLE_EMPLEADO') or is_granted('ROLE_ADMIN') %}
+            <div class="cajaAbrir">
+
+                {% if puede_abrir_turno %}
+                    <form method="POST" action="{{ path('app_abrir_turno') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('abrir_turno') }}">
+
+                        <button type="submit"
+                                class="btn-puede-abrir">
+                             Abrir Turno
+                        </button>
+                    </form>
+                {% else %}
+                    <button class="btn-desactivado-turno" disabled>
+                         Turno en curso
+                    </button>
+
+                    {% if turno_activo %}
+                        <p class="turnoDe">
+                            Turno activo por:<br>
+                            <strong>{{ turno_activo.user.email }}</strong>
+                        </p>
+                    {% endif %}
+                {% endif %}
+
+            </div>
+        {% endif %}
+        <form method="post" action="{{ path('app_logout') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+
+               <button class="btn-salir">
+                  Salir
+               </button>
+           </form>
+    </div>
+{% endblock %}
